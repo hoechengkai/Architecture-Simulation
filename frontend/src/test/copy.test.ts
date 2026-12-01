@@ -51,4 +51,19 @@ describe('visible copy', () => {
       expect(value).not.toMatch(pictographic)
     }
   })
+
+  it('only lists command formats accepted by the parser', () => {
+    const listedCommands = helpText()
+      .split('\n')
+      .filter((line) => line.startsWith('`') || line.startsWith('You can also'))
+      .flatMap((line) => Array.from(line.matchAll(/`([^`]+)`/g), (match) => match[1]))
+
+    expect(listedCommands.length).toBeGreaterThan(0)
+    for (const command of listedCommands) {
+      expect(parseCommand(command), command).toMatchObject({ ok: true })
+    }
+    expect(parseCommand('clear')).toMatchObject({ ok: false })
+    expect(parseCommand('clear architecture')).toMatchObject({ ok: false })
+    expect(parseCommand('clear command history')).toMatchObject({ ok: false })
+  })
 })

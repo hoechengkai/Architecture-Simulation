@@ -32,6 +32,83 @@ function installOnlineService() {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('application simulation flow', () => {
+  it('shows command formats and marks replaceable inputs as code', async () => {
+    installOnlineService()
+    const user = userEvent.setup()
+    render(<App />)
+    const input = screen.getByRole('textbox', { name: 'Command' })
+    await user.type(input, 'help')
+    await user.keyboard('{Enter}')
+
+    expect(await screen.findByRole('heading', { name: 'Architecture commands' })).toBeInTheDocument()
+    expect(screen.getByText('add node <name>', { selector: 'code' })).toBeInTheDocument()
+    expect(screen.getByText('connect <source> to <target>', { selector: 'code' })).toBeInTheDocument()
+    expect(screen.getByText('undo', { selector: 'code' })).toBeInTheDocument()
+    expect(screen.getByText(/Put quotes around names that contain spaces/)).toBeInTheDocument()
+  })
+
+  it('undoes a removed node and redoes the removal from command input', async () => {
+    installOnlineService()
+    const user = userEvent.setup()
+    render(<App />)
+    const input = screen.getByRole('textbox', { name: 'Command' })
+    const canvas = screen.getByRole('region', { name: 'Architecture canvas' })
+
+    await user.type(input, 'remove node Database')
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Removed Database and 1 connection.')).toBeInTheDocument()
+    await waitFor(() => expect(canvas.querySelector('[data-testid="rf__node-node_database"]')).not.toBeInTheDocument())
+
+    await user.type(input, 'undo')
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Undid the last command.')).toBeInTheDocument()
+    await waitFor(() => expect(canvas.querySelector('[data-testid="rf__node-node_database"]')).toBeInTheDocument())
+
+    await user.type(input, 'redo')
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Redid the last command.')).toBeInTheDocument()
+    await waitFor(() => expect(canvas.querySelector('[data-testid="rf__node-node_database"]')).not.toBeInTheDocument())
+  })
+
+  it('clears command history without changing architecture or undo history', async () => {
+    installOnlineService()
+    const user = userEvent.setup()
+    render(<App />)
+    const input = screen.getByRole('textbox', { name: 'Command' })
+    const canvas = screen.getByRole('region', { name: 'Architecture canvas' })
+    await user.type(input, 'add node Cache')
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Added node Cache.')).toBeInTheDocument()
+
+    await user.type(input, 'clear history')
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Cleared previous command history.')).toBeInTheDocument()
+    expect(screen.queryByText('Added node Cache.')).not.toBeInTheDocument()
+    expect(canvas.querySelector('[data-testid^="rf__node-node_"]')).toBeInTheDocument()
+    expect(canvas.querySelector('[aria-label="Cache, Cache"]')).toBeInTheDocument()
+
+    await user.type(input, 'undo')
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Undid the last command.')).toBeInTheDocument()
+    await waitFor(() => expect(canvas.querySelector('[aria-label="Cache, Cache"]')).not.toBeInTheDocument())
+  })
+
+  it('clears all nodes with the clear nodes command', async () => {
+    installOnlineService()
+    const user = userEvent.setup()
+    render(<App />)
+    const input = screen.getByRole('textbox', { name: 'Command' })
+    const canvas = screen.getByRole('region', { name: 'Architecture canvas' })
+    await user.type(input, 'clear nodes')
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Cleared the architecture.')).toBeInTheDocument()
+    await waitFor(() => expect(canvas.querySelector('[data-testid^="rf__node-node_"]')).not.toBeInTheDocument())
+
+    await user.type(input, 'undo')
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(canvas.querySelector('[data-testid="rf__node-node_database"]')).toBeInTheDocument())
+  })
+
   it('lets the desktop commands panel minimize and reopen', async () => {
     installOnlineService()
     render(<App />)
@@ -128,7 +205,7 @@ describe('application simulation flow', () => {
     await user.click(screen.getByRole('tab', { name: 'Canvas' }))
     expect(screen.getByRole('tab', { name: 'Canvas' })).toHaveAttribute('aria-selected', 'true')
 
-    await user.type(screen.getByRole('textbox', { name: 'Command' }), 'clear')
+    await user.type(screen.getByRole('textbox', { name: 'Command' }), 'clear nodes')
     await user.keyboard('{Enter}')
     await waitFor(() => expect(screen.queryByText('Step 1 of 2')).not.toBeInTheDocument())
     expect(screen.queryByText('The trace refers to a node that was removed. Run the simulation again.')).not.toBeInTheDocument()

@@ -177,7 +177,7 @@ describe('command parser', () => {
     ['undo', { kind: 'undo' }],
     ['redo', { kind: 'redo' }],
     ['reset', { kind: 'reset' }],
-    ['clear', { kind: 'clear' }],
+    ['clear nodes', { kind: 'clear' }],
     ['help', { kind: 'help' }],
     ['simulate', { kind: 'simulate' }],
     ['run simulation', { kind: 'simulate' }],

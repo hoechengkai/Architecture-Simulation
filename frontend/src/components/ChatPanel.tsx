@@ -22,6 +22,25 @@ function StatusMark({ entry }: { entry: ChatEntry }) {
   return <Info className="size-4 shrink-0 text-accent" aria-hidden="true" />
 }
 
+function HelpMessage({ message }: { message: string }) {
+  return (
+    <div className="grid gap-1.5 text-xs leading-relaxed text-text-2" aria-label="Available commands" aria-live="polite">
+      {message.split('\n').filter(Boolean).map((line, index) => {
+        if (index === 0) return <h3 className="mb-1 mt-0 text-sm font-semibold text-text" key={line}>{line}</h3>
+        if (line.endsWith(':')) return <h4 className="mb-0 mt-2 text-[10px] font-semibold uppercase tracking-wide text-text-2" key={line}>{line.slice(0, -1)}</h4>
+        const parts = line.split(/(`[^`]+`)/g)
+        return (
+          <p className="m-0" key={line}>
+            {parts.map((part, partIndex) => part.startsWith('`') && part.endsWith('`')
+              ? <code className="rounded bg-surface-2 px-1 py-0.5 font-mono text-[11px] text-accent" key={`${part}-${partIndex}`}>{part.slice(1, -1)}</code>
+              : part)}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
+
 export function ChatPanel({ onSimulate, onClearSimulation, mobileVisible, tabletDrawerOpen, desktopCommandsOpen, onClose, onToggleDesktopCommands }: {
   onSimulate: (architecture: Architecture) => void
   onClearSimulation: () => void
@@ -137,13 +156,18 @@ export function ChatPanel({ onSimulate, onClearSimulation, mobileVisible, tablet
             </div>
           ) : (
             <ol className="m-0 grid list-none gap-3 p-0">
-              {state.chat.map((entry) => (
+              {state.chat.map((entry) => {
+                const parsed = parseCommand(entry.input)
+                const isHelp = parsed.ok && parsed.command.kind === 'help' && entry.status === 'info'
+                return (
                 <li className="rounded-ui-md border border-border bg-surface p-3" key={entry.id}>
                   <div className="mb-2 flex items-start gap-2">
                     <StatusMark entry={entry} />
                     <code className="min-w-0 break-words bg-transparent p-0 font-mono text-[11px] leading-relaxed text-text-2">{entry.input}</code>
                   </div>
-                  <p className={`m-0 text-[13px] leading-relaxed ${entry.status === 'error' ? 'text-danger' : 'text-text'}`} aria-live="polite">{entry.message}</p>
+                  {isHelp
+                    ? <HelpMessage message={entry.message} />
+                    : <p className={`m-0 text-[13px] leading-relaxed ${entry.status === 'error' ? 'text-danger' : 'text-text'}`} aria-live="polite">{entry.message}</p>}
                   {entry.changes.length > 0 && describeOutcome(entry.changes) !== entry.message && (
                     <div className="mt-2 border-t border-border pt-2">
                       <p className="mb-1 mt-0 text-[10px] font-semibold uppercase tracking-wide text-text-2">{copy.changesLabel}</p>
@@ -165,7 +189,8 @@ export function ChatPanel({ onSimulate, onClearSimulation, mobileVisible, tablet
                     </div>
                   )}
                 </li>
-              ))}
+                )
+              })}
             </ol>
           )}
         </div>

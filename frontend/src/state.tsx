@@ -14,6 +14,7 @@ export type ArchAction =
   | { type: 'command/failed'; input: string; message: string; suggestions?: string[]; id: string; at: number }
   | { type: 'nodes/changed'; changes: NodeChange<ArchNode>[] }
   | { type: 'undo'; id: string; at: number } | { type: 'redo'; id: string; at: number } | { type: 'reset' }
+  | { type: 'history/clear'; id: string; at: number }
   | { type: 'chat/info'; input: string; message: string; id: string; at: number }
 
 export type ChatMeta = { id: string; at: number }
@@ -43,6 +44,11 @@ export function processCommandBatch(
     }
     if (parsed.command.kind === 'undo' || parsed.command.kind === 'redo') {
       state = architectureReducer(state, { type: parsed.command.kind, ...meta })
+      lines.push({ input, state })
+      continue
+    }
+    if (parsed.command.kind === 'clearHistory') {
+      state = architectureReducer(state, { type: 'history/clear', ...meta })
       lines.push({ input, state })
       continue
     }
@@ -99,6 +105,12 @@ export function architectureReducer(state: ArchState, action: ArchAction): ArchS
   if (action.type === 'chat/info') {
     const entry: ChatEntry = { id: action.id, at: action.at, input: action.input, status: 'info', message: action.message, changes: [] }
     return { ...state, chat: [...state.chat, entry] }
+  }
+  if (action.type === 'history/clear') {
+    return {
+      ...state,
+      chat: [{ id: action.id, at: action.at, input: 'clear history', status: 'info', message: copy.history.cleared, changes: [] }],
+    }
   }
   if (action.type === 'undo') {
     const previous = state.past.at(-1)

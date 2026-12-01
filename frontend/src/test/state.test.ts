@@ -118,7 +118,7 @@ describe('architecture history reducer', () => {
   })
 
   it('records clear and reset as structural history steps', () => {
-    const cleared = processCommandBatch('clear', initialState(), () => ({ id: 'clear', at: 1 })).state
+    const cleared = processCommandBatch('clear nodes', initialState(), () => ({ id: 'clear', at: 1 })).state
     expect(cleared.present.nodes).toHaveLength(0)
     expect(cleared.past).toHaveLength(1)
     const restored = architectureReducer(cleared, { type: 'undo', id: 'undo-clear', at: 2 })

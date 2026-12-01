@@ -143,8 +143,7 @@ export function ArchitectureCanvas({ viewportKey = '' }: { viewportKey?: string 
         <div ref={mapRef} className="absolute inset-0 min-w-0">
           {architecture.nodes.length === 0 ? (
             <div className="absolute inset-0 z-[1] grid place-content-center justify-items-center gap-2 p-6 text-center">
-              <span className="text-2xl font-normal text-text-2" aria-hidden="true">+</span>
-              <h3 className="m-0 text-sm font-semibold">{copy.emptyCanvasTitle}</h3>
+              <h3 className="m-0 text-sm font-semibold text-text-2">{copy.emptyCanvasTitle}</h3>
               <p className="m-0 max-w-[260px] text-xs leading-relaxed text-text-2">{copy.emptyCanvasBody}</p>
             </div>
           ) : null}

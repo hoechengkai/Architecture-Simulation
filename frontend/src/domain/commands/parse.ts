@@ -65,7 +65,8 @@ export const GRAMMAR: GrammarRule[] = [
   commandRule('undo', /^(?:undo|undo last command)$/i, 'undo', () => ({ kind: 'undo' })),
   commandRule('redo', /^redo$/i, 'redo', () => ({ kind: 'redo' })),
   commandRule('reset', /^(?:reset|reset architecture)$/i, 'reset', () => ({ kind: 'reset' })),
-  commandRule('clear', /^(?:clear|clear architecture)$/i, 'clear', () => ({ kind: 'clear' })),
+  commandRule('clearHistory', /^clear history$/i, 'clear history', () => ({ kind: 'clearHistory' })),
+  commandRule('clear', /^clear nodes$/i, 'clear nodes', () => ({ kind: 'clear' })),
   commandRule('help', /^(?:help|what can I say)$/i, 'help', () => ({ kind: 'help' })),
   commandRule('simulate', /^(?:simulate|run simulation|start simulation)$/i, 'run simulation', () => ({ kind: 'simulate' })),
   commandRule('removeEdge', /^(?:disconnect|unlink)\s+.+$|^(?:remove|delete)\s+(?:the\s+)?(?:edge|connection|link)\s+.+(?:->|\s+(?:to|and|with|from)\s+).+$/i, 'disconnect Web Server from Database', (match) => {
@@ -135,8 +136,30 @@ export function parseCommand(raw: string): ParseResult {
 }
 
 export function helpText(): string {
-  const examples = (['addNode', 'addEdge', 'removeNode', 'removeEdge', 'renameNode'] as const)
-    .map((kind) => GRAMMAR.find((rule) => rule.intent === kind)?.example)
-    .filter((example): example is string => Boolean(example))
-  return `Try commands such as ${examples.join(', ')}.`
+  return [
+    'Architecture commands',
+    'Nodes:',
+    '`add node <name>` Add a node.',
+    '`add node <name> as type <type>` Add a node with a type.',
+    '`remove node <name>` Remove a node and its connections.',
+    '`rename <current name> to <new name>` Rename a node.',
+    '',
+    'Connections:',
+    '`connect <source> to <target>` Connect two nodes.',
+    '`disconnect <source> from <target>` Remove a connection.',
+    'You can also connect nodes with `<source> -> <target>`.',
+    '',
+    'Simulation:',
+    '`simulate` or `run simulation` Run the simulation.',
+    '',
+    'History and utility:',
+    '`undo` Restore the previous architecture command.',
+    '`redo` Reapply the last undone command.',
+    '`clear nodes` Remove all nodes and connections.',
+    '`clear history` Remove previous command entries without changing the architecture or undo history.',
+    '`reset` Restore the starter architecture.',
+    '`help` Show this command list.',
+    '',
+    'Replace placeholders in `<angle brackets>` with your values. Put quotes around names that contain spaces, for example `"Web Server"`.',
+  ].join('\n')
 }

@@ -101,5 +101,6 @@ export const copy = {
     redoEmpty: 'There is no command to redo yet.',
     undone: 'Undid the last command.',
     redone: 'Redid the last command.',
+    cleared: 'Cleared previous command history.',
   },
 } as const

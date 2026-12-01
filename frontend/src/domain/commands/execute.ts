@@ -11,6 +11,7 @@ import {
   type Resolution,
 } from '../architecture'
 import { helpText } from './parse'
+import { copy } from '../../copy'
 
 export type CommandOutcome = {
   ok: boolean
@@ -117,6 +118,7 @@ export function executeCommand(architecture: Architecture, command: Command): Co
     case 'removeEdge': return fromOperation(architecture, removeEdge(architecture, resolved.fromId, resolved.toId, { directed: resolved.directed }))
     case 'renameNode': return fromOperation(architecture, renameNode(architecture, resolved.id, resolved.label))
     case 'clear': return { ok: true, message: 'Cleared the architecture.', changes: [], architecture: { nodes: [], edges: [], version: architecture.version + 1 } }
+    case 'clearHistory': return { ok: true, message: copy.history.cleared, changes: [], architecture, kind: 'info' }
     case 'reset': return { ok: true, message: 'Reset the architecture.', changes: [], architecture: { ...createSeedArchitecture(), version: architecture.version + 1 } }
     case 'help': return { ok: true, message: helpText(), changes: [], architecture, kind: 'info' }
     case 'simulate': return { ok: true, message: 'Run the simulation to see a trace.', changes: [], architecture, kind: 'info' }

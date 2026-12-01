@@ -15,7 +15,7 @@ export type Command =
   | { kind: 'removeNode'; ref: string }
   | { kind: 'removeEdge'; from: string; to: string; directed: boolean }
   | { kind: 'renameNode'; ref: string; label: string }
-  | { kind: 'undo' } | { kind: 'redo' } | { kind: 'reset' } | { kind: 'clear' }
+  | { kind: 'undo' } | { kind: 'redo' } | { kind: 'reset' } | { kind: 'clear' } | { kind: 'clearHistory' }
   | { kind: 'simulate' } | { kind: 'help' }
 
 export type ParseResult =
