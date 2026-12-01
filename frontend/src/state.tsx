@@ -9,6 +9,7 @@ import { copy } from './copy'
 
 export type ArchState = { present: Architecture; past: Architecture[]; future: Architecture[]; chat: ChatEntry[] }
 export type ArchAction =
+  | { type: 'batch/process'; input: string; meta: ChatMeta[] }
   | { type: 'command/applied'; input: string; outcome: CommandOutcome; id: string; at: number }
   | { type: 'command/failed'; input: string; message: string; suggestions?: string[]; id: string; at: number }
   | { type: 'nodes/changed'; changes: NodeChange<ArchNode>[] }
@@ -62,6 +63,9 @@ export type SimAction =
   | { type: 'trace/clear' }
 
 export function architectureReducer(state: ArchState, action: ArchAction): ArchState {
+  if (action.type === 'batch/process') {
+    return processCommandBatch(action.input, state, (_input, index) => action.meta[index] ?? { id: `missing-${index}`, at: 0 }).state
+  }
   if (action.type === 'reset') return { present: createSeedArchitecture(), past: [], future: [], chat: [] }
   if (action.type === 'nodes/changed') {
     const changes = action.changes.filter((change) => change.type !== 'remove')

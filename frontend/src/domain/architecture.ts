@@ -1,4 +1,4 @@
-import type { XYPosition } from '@xyflow/react'
+import { MarkerType, type XYPosition } from '@xyflow/react'
 import type { Architecture, ArchNode, ArchEdge, Change, CommandError } from '../types'
 
 export const NODE_CATALOG = [
@@ -148,6 +148,7 @@ export function addNode(architecture: Architecture, input: { label: string; type
   const node: ArchNode = {
     id: createNodeId(),
     type: 'architecture',
+    ariaLabel: `${label}, ${input.type?.trim() || inferType(base)}`,
     position: findFreeSlot(architecture.nodes),
     data: { label, type: input.type?.trim() || inferType(base) },
   }
@@ -162,7 +163,7 @@ export function addEdge(architecture: Architecture, sourceId: string, targetId: 
   if (architecture.edges.some((edge) => edge.source === sourceId && edge.target === targetId)) {
     return fail('duplicateEdge', `${source.data.label} is already connected to ${target.data.label}.`)
   }
-  const edge: ArchEdge = { id: createEdgeId(), type: 'architecture', source: sourceId, target: targetId, data: { kind: 'architecture' } }
+  const edge: ArchEdge = { id: createEdgeId(), type: 'architecture', source: sourceId, target: targetId, markerEnd: MarkerType.ArrowClosed, data: { kind: 'architecture' } }
   return { ok: true, architecture: withVersion(architecture, architecture.nodes, [...architecture.edges, edge]), changes: [{ type: 'edgeAdded', from: source.data.label, to: target.data.label }] }
 }
 
@@ -208,7 +209,7 @@ export function renameNode(architecture: Architecture, id: string, rawLabel: str
   if (architecture.nodes.some((item) => item.id !== id && normalizeKey(item.data.label) === normalizeKey(label))) {
     return fail('invalidLabel', `A node named ${label} already exists.`)
   }
-  const nodes = architecture.nodes.map((item) => item.id === id ? { ...item, data: { ...item.data, label, type: inferType(label) } } : item)
+  const nodes = architecture.nodes.map((item) => item.id === id ? { ...item, ariaLabel: `${label}, ${inferType(label)}`, data: { ...item.data, label, type: inferType(label) } } : item)
   return { ok: true, architecture: withVersion(architecture, nodes, architecture.edges), changes: [{ type: 'nodeRenamed', from: node.data.label, to: label }] }
 }
 
@@ -222,13 +223,13 @@ export function findFreeSlot(nodes: ArchNode[]): XYPosition {
 
 export function createSeedArchitecture(): Architecture {
   const nodes: ArchNode[] = [
-    { id: 'node_internet', type: 'architecture', position: { x: 64, y: 128 }, data: { label: 'Internet', type: 'Internet' } },
-    { id: 'node_web_server', type: 'architecture', position: { x: 320, y: 128 }, data: { label: 'Web Server', type: 'Web Server' } },
-    { id: 'node_database', type: 'architecture', position: { x: 576, y: 128 }, data: { label: 'Database', type: 'Database' } },
+    { id: 'node_internet', type: 'architecture', ariaLabel: 'Internet, Internet', position: { x: 64, y: 128 }, data: { label: 'Internet', type: 'Internet' } },
+    { id: 'node_web_server', type: 'architecture', ariaLabel: 'Web Server, Web Server', position: { x: 320, y: 128 }, data: { label: 'Web Server', type: 'Web Server' } },
+    { id: 'node_database', type: 'architecture', ariaLabel: 'Database, Database', position: { x: 576, y: 128 }, data: { label: 'Database', type: 'Database' } },
   ]
   const edges: ArchEdge[] = [
-    { id: 'edge_internet_web', type: 'architecture', source: nodes[0].id, target: nodes[1].id, data: { kind: 'architecture' } },
-    { id: 'edge_web_database', type: 'architecture', source: nodes[1].id, target: nodes[2].id, data: { kind: 'architecture' } },
+    { id: 'edge_internet_web', type: 'architecture', source: nodes[0].id, target: nodes[1].id, markerEnd: MarkerType.ArrowClosed, data: { kind: 'architecture' } },
+    { id: 'edge_web_database', type: 'architecture', source: nodes[1].id, target: nodes[2].id, markerEnd: MarkerType.ArrowClosed, data: { kind: 'architecture' } },
   ]
   return { nodes, edges, version: 1 }
 }
