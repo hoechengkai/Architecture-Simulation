@@ -15,12 +15,23 @@ export type Command =
   | { kind: 'undo' } | { kind: 'redo' } | { kind: 'reset' } | { kind: 'clear' }
   | { kind: 'simulate' } | { kind: 'help' }
 
+export type ParseResult =
+  | { ok: true; command: Command }
+  | { ok: false; reason: 'empty' | 'unrecognized' | 'incomplete'; hint?: string }
+
 export type Change =
   | { type: 'nodeAdded'; label: string }
   | { type: 'nodeRemoved'; label: string }
   | { type: 'nodeRenamed'; from: string; to: string }
   | { type: 'edgeAdded'; from: string; to: string }
   | { type: 'edgeRemoved'; from: string; to: string }
+
+export type CommandError = {
+  code: 'unknownNode' | 'ambiguousNode' | 'duplicateEdge' | 'selfLoop' | 'missingEdge'
+    | 'invalidLabel' | 'nothingToUndo' | 'nothingToRedo' | 'unrecognized' | 'incomplete'
+  message: string
+  suggestions?: string[]
+}
 
 export type ChatEntry = {
   id: string

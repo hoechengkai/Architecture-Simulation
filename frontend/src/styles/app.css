@@ -1,11 +1,26 @@
-* { box-sizing: border-box; }
+@import 'tailwindcss';
+@import './tokens.css';
+
+:root {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 html, body, #root { width: 100%; min-width: 320px; height: 100%; margin: 0; }
-body { font-family: var(--font); color: var(--text); background: var(--bg); }
-button, input { font: inherit; }
-.app-shell { height: 100%; display: grid; grid-template-rows: 56px minmax(0, 1fr); }
-.top-bar { display: flex; align-items: center; padding: 0 var(--space-2); background: var(--surface); border-bottom: 1px solid var(--border); }
-.top-bar h1 { margin: 0; font-size: 16px; }
-.workspace { min-height: 0; display: grid; grid-template-columns: 384px minmax(0, 1fr); }
-.chat-panel { padding: var(--space-2); background: var(--surface); border-right: 1px solid var(--border); }
-.canvas-panel { display: grid; place-items: center; background: var(--bg); }
-@media (max-width: 767px) { .workspace { grid-template-columns: 1fr; } .chat-panel { border-right: 0; } }
+body { min-width: 320px; }
+
+.react-flow { --xy-node-border-radius: 12px; --xy-node-boxshadow-hover: 0 4px 14px rgba(20, 25, 38, .08); }
+.react-flow__node { min-width: 148px; padding: 17px 19px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(20, 25, 38, .04); font-size: 13px; font-weight: 600; text-align: center; }
+.react-flow__edge-path { stroke: var(--edge); stroke-width: 1.6; }
+.react-flow__controls { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; box-shadow: none; }
+.react-flow__controls-button { width: 32px; height: 32px; border: 0; border-bottom: 1px solid var(--border); background: var(--surface); fill: var(--text-2); }
+.react-flow__controls-button:last-child { border-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
