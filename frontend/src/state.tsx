@@ -142,6 +142,16 @@ export function simulationReducer(state: SimulationState, action: SimAction): Si
     case 'run/failed': return { phase: 'failed', error: action.error }
     case 'run/cancelled': return { phase: 'idle' }
     case 'trace/clear': return { phase: 'idle' }
+    case 'step/set':
+      return state.phase === 'completed'
+        ? { ...state, currentIndex: Math.max(0, Math.min(action.index, Math.max(state.steps.length - 1, 0))) }
+        : state
+    case 'step/next':
+      return state.phase === 'completed'
+        ? { ...state, currentIndex: Math.min(state.currentIndex + 1, Math.max(state.steps.length - 1, 0)) }
+        : state
+    case 'step/prev':
+      return state.phase === 'completed' ? { ...state, currentIndex: Math.max(0, state.currentIndex - 1) } : state
     default: return state
   }
 }

@@ -31,11 +31,13 @@ function NodeIcon({ name }: { name?: string }) {
 
 export function ArchNodeView({ data, selected }: NodeProps<ArchNode>) {
   const catalogEntry = NODE_CATALOG.find((item) => item.type === data.type)
+  const source = data.visual === 'source'
+  const target = data.visual === 'target'
 
   return (
     <div
       aria-label={copy.nodeAccessibleLabel(data.label, data.type)}
-      className={`relative flex min-w-[178px] items-center gap-3 rounded-xl border bg-surface px-3.5 py-3 text-left transition-colors ${selected ? 'border-accent ring-2 ring-accent/20' : 'border-border'}`}
+      className={`relative flex min-w-[178px] items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${source || target ? 'border-accent ring-2 ring-accent/20' : selected ? 'border-accent ring-2 ring-accent/20' : 'border-border'} ${target ? 'bg-accent/5' : 'bg-surface'}`}
     >
       <Handle className="!size-2 !border-0 !bg-accent" type="target" position={Position.Left} aria-label={copy.nodeInputLabel(data.label)} />
       <span className="shrink-0 text-text-2" aria-hidden="true">
@@ -45,6 +47,8 @@ export function ArchNodeView({ data, selected }: NodeProps<ArchNode>) {
         <span className="truncate text-[13px] font-semibold text-text">{data.label}</span>
         <span className="truncate text-[11px] font-normal text-text-2">{data.type}</span>
       </span>
+      {source && <span className="ml-auto shrink-0 text-[9px] font-semibold uppercase tracking-wide text-accent">{copy.fromTag}</span>}
+      {target && <span className="ml-auto shrink-0 text-[9px] font-semibold uppercase tracking-wide text-accent">{copy.toTag}</span>}
       <Handle className="!size-2 !border-0 !bg-accent" type="source" position={Position.Right} aria-label={copy.nodeOutputLabel(data.label)} />
     </div>
   )

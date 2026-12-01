@@ -4,6 +4,9 @@ export type NodeVisual = 'default' | 'source' | 'target' | 'inTrace'
 export type ArchNodeData = { label: string; type: string; visual?: NodeVisual }
 export type ArchNode = Node<ArchNodeData, 'architecture'>
 export type ArchEdge = Edge<{ kind: 'architecture' }, 'architecture'>
+export type TraceEdgeState = 'past' | 'current' | 'upcoming'
+export type TraceEdgeData = { step: number; total: number; latencyMs: number; packets: number; status: string; state: TraceEdgeState }
+export type SimulationEdge = Edge<TraceEdgeData, 'simulation'>
 export type Architecture = { nodes: ArchNode[]; edges: ArchEdge[]; version: number }
 
 export type Command =

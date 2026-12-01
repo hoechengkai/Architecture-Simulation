@@ -20,6 +20,8 @@ body { min-width: 320px; }
 .react-flow__controls { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; box-shadow: none; }
 .react-flow__controls-button { width: 32px; height: 32px; border: 0; border-bottom: 1px solid var(--border); background: var(--surface); fill: var(--text-2); }
 .react-flow__controls-button:last-child { border-bottom: 0; }
+@keyframes trace-dash { to { stroke-dashoffset: -26; } }
+@media (prefers-reduced-motion: reduce) { .trace-edge-flow { animation: none !important; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
