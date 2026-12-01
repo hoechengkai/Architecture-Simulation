@@ -78,7 +78,7 @@ export type SimulationError = {
 
 export type SimulationState =
   | { phase: 'idle' }
-  | { phase: 'submitting' }
-  | { phase: 'polling'; simulationId: string; status: 'queued' | 'running'; startedAt: number; snapshotVersion: number }
+  | { phase: 'submitting'; runId: number; startedAt: number; snapshotVersion: number }
+  | { phase: 'polling'; runId: number; simulationId: string; status: 'queued' | 'running'; startedAt: number; snapshotVersion: number }
   | { phase: 'completed'; simulationId: string; steps: TraceStep[]; currentIndex: number; snapshotVersion: number; completedAt: number }
   | { phase: 'failed'; error: SimulationError }

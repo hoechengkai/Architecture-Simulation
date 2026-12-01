@@ -9,7 +9,7 @@ function renderWorkspace() {
   return render(
     <AppProvider>
       <div className="grid h-[800px] w-[1200px] grid-cols-[352px_1fr]">
-        <ChatPanel />
+        <ChatPanel onSimulate={() => undefined} />
         <ArchitectureCanvas />
       </div>
     </AppProvider>,

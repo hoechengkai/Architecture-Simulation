@@ -54,9 +54,9 @@ export function processCommandBatch(
 }
 
 export type SimAction =
-  | { type: 'run/submitting' }
-  | { type: 'run/polling'; simulationId: string; status: 'queued' | 'running'; startedAt: number; snapshotVersion: number }
-  | { type: 'run/completed'; simulationId: string; steps: TraceStep[]; snapshotVersion: number }
+  | { type: 'run/submitting'; runId: number; startedAt: number; snapshotVersion: number }
+  | { type: 'run/polling'; runId: number; simulationId: string; status: 'queued' | 'running'; startedAt: number; snapshotVersion: number }
+  | { type: 'run/completed'; runId: number; simulationId: string; steps: TraceStep[]; snapshotVersion: number }
   | { type: 'run/failed'; error: SimulationError }
   | { type: 'run/cancelled' }
   | { type: 'step/set'; index: number } | { type: 'step/next' } | { type: 'step/prev' }
@@ -129,7 +129,17 @@ export function architectureReducer(state: ArchState, action: ArchAction): ArchS
 
 export function simulationReducer(state: SimulationState, action: SimAction): SimulationState {
   switch (action.type) {
-    case 'run/submitting': return { phase: 'submitting' }
+    case 'run/submitting': return { phase: 'submitting', runId: action.runId, startedAt: action.startedAt, snapshotVersion: action.snapshotVersion }
+    case 'run/polling': return { phase: 'polling', runId: action.runId, simulationId: action.simulationId, status: action.status, startedAt: action.startedAt, snapshotVersion: action.snapshotVersion }
+    case 'run/completed': return {
+      phase: 'completed',
+      simulationId: action.simulationId,
+      steps: action.steps,
+      currentIndex: 0,
+      snapshotVersion: action.snapshotVersion,
+      completedAt: Date.now(),
+    }
+    case 'run/failed': return { phase: 'failed', error: action.error }
     case 'run/cancelled': return { phase: 'idle' }
     case 'trace/clear': return { phase: 'idle' }
     default: return state

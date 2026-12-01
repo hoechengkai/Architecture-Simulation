@@ -1,14 +1,36 @@
-import type { ArchNode, SimulationDto, SimulationError, TraceStep } from '../../types'
+import type { ArchNode, SimTraceEdgeDto, SimulationDto, TraceStep } from '../../types'
+import { SimulationResponseError } from '../../api/errors'
 
 export function parseSimulationResponse(json: unknown): SimulationDto {
-  if (!json || typeof json !== 'object') throw badResponse()
+  if (!json || typeof json !== 'object' || Array.isArray(json)) throw badResponse()
   const value = json as Record<string, unknown>
-  if (typeof value.simulation_id !== 'string' || !['queued', 'running', 'completed'].includes(String(value.status))) throw badResponse()
-  return value as unknown as SimulationDto
+  if (typeof value.simulation_id !== 'string' || !value.simulation_id.trim()) throw badResponse()
+  if (!['queued', 'running', 'completed'].includes(String(value.status))) throw badResponse()
+  if (value.status === 'completed') {
+    if (!Array.isArray(value.edges)) throw badResponse()
+    const edges: SimTraceEdgeDto[] = value.edges.map((edge) => {
+      if (!edge || typeof edge !== 'object' || Array.isArray(edge)) throw badResponse()
+      const record = edge as Record<string, unknown>
+      if (typeof record.source !== 'string' || !record.source.trim() || typeof record.target !== 'string' || !record.target.trim()
+        || !Number.isFinite(record.latency_ms) || !Number.isFinite(record.packets)
+        || typeof record.status !== 'string') throw badResponse()
+      return {
+        source: record.source,
+        target: record.target,
+        latency_ms: record.latency_ms as number,
+        packets: record.packets as number,
+        status: record.status,
+      }
+    })
+    return { simulation_id: value.simulation_id, status: 'completed', edges }
+  }
+  if (value.edges !== undefined && value.edges !== null) throw badResponse()
+  if (value.status !== 'queued' && value.status !== 'running') throw badResponse()
+  return { simulation_id: value.simulation_id, status: value.status, edges: null }
 }
 
-function badResponse(): SimulationError {
-  return { kind: 'badResponse', message: 'The service returned an unexpected response.', retryable: true }
+function badResponse(): SimulationResponseError {
+  return new SimulationResponseError()
 }
 
 export function toTraceSteps(dto: SimulationDto, nodes: ArchNode[]): TraceStep[] {

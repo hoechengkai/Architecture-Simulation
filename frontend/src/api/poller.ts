@@ -1,13 +1,21 @@
-import { getSimulation } from './simulationApi'
+import { ApiError, getSimulation } from './simulationApi'
+import { SimulationResponseError } from './errors'
 import type { SimulationDto } from '../types'
 
 export async function sleep(ms: number, signal: AbortSignal): Promise<void> {
   await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, ms)
-    signal.addEventListener('abort', () => {
-      clearTimeout(timer)
+    if (signal.aborted) {
       reject(new DOMException('Aborted', 'AbortError'))
-    }, { once: true })
+      return
+    }
+    const cleanup = () => signal.removeEventListener('abort', onAbort)
+    const timer = setTimeout(() => { cleanup(); resolve() }, ms)
+    const onAbort = () => {
+      clearTimeout(timer)
+      cleanup()
+      reject(new DOMException('Aborted', 'AbortError'))
+    }
+    signal.addEventListener('abort', onAbort, { once: true })
   })
 }
 
@@ -32,9 +40,11 @@ export async function pollSimulation(id: string, opts: {
       await wait(opts.intervalMs, opts.signal)
     } catch (error) {
       if (opts.signal.aborted) throw error
+      if (error instanceof SimulationResponseError) throw error
+      if (error instanceof ApiError && error.status !== undefined && error.status < 500) throw error
       failures += 1
       if (failures >= opts.maxConsecutiveFailures) throw error
-      await wait(opts.intervalMs, opts.signal)
+      await wait(opts.intervalMs * failures, opts.signal)
     }
   }
   throw new Error('Simulation timed out')

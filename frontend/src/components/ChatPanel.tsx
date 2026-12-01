@@ -1,10 +1,10 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { AlertCircle, Check, Info, Send } from 'lucide-react'
 import { describeOutcome } from '../domain/commands/execute'
-import { EXAMPLE_COMMANDS } from '../domain/commands/parse'
-import { useArchitecture } from '../state'
+import { EXAMPLE_COMMANDS, parseCommand } from '../domain/commands/parse'
+import { processCommandBatch, useArchitecture } from '../state'
 import { copy } from '../copy'
-import type { ChatEntry } from '../types'
+import type { Architecture, ChatEntry } from '../types'
 
 function suggestedCommand(entry: ChatEntry, suggestion: string): string {
   if (/^(?:add|connect|link|remove|delete|drop|disconnect|unlink|rename|run|simulate|help|undo|redo|reset|clear)\b/i.test(suggestion)) return suggestion
@@ -22,7 +22,7 @@ function StatusMark({ entry }: { entry: ChatEntry }) {
   return <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
 }
 
-export function ChatPanel() {
+export function ChatPanel({ onSimulate }: { onSimulate: (architecture: Architecture) => void }) {
   const { state, dispatch } = useArchitecture()
   const [value, setValue] = useState('')
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -34,6 +34,7 @@ export function ChatPanel() {
     const rawInput = value.trim()
     if (!rawInput) return
     const lines = rawInput.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+    const batch = processCommandBatch(rawInput, state, (_input, index) => ({ id: `preview-${index}`, at: index }))
     dispatch({
       type: 'batch/process',
       input: rawInput,
@@ -41,6 +42,10 @@ export function ChatPanel() {
         id: globalThis.crypto?.randomUUID?.() ?? `chat_${Date.now()}_${index}_${Math.random().toString(36).slice(2)}`,
         at: Date.now() + index,
       })),
+    })
+    batch.lines.forEach((line) => {
+      const parsed = parseCommand(line.input)
+      if (parsed.ok && parsed.command.kind === 'simulate' && line.outcome?.ok) onSimulate(line.state.present)
     })
     historyRef.current = [...historyRef.current, rawInput]
     historyIndex.current = -1
