@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from 'react'
-import { ChevronLeft, ChevronRight, List } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, List, X } from 'lucide-react'
 import { copy } from '../copy'
 import type { ArchNode } from '../types'
 import type { SimulationState } from '../types'
@@ -12,6 +12,8 @@ export function TracePlayer({ state, nodes, dispatch }: {
 }) {
   const current = state.steps[state.currentIndex]
   const labels = useMemo(() => new Map(nodes.map((node) => [node.id, node.data.label])), [nodes])
+  const [stepListOpen, setStepListOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -29,32 +31,49 @@ export function TracePlayer({ state, nodes, dispatch }: {
 
   if (!current) return null
   return (
-    <aside className="absolute bottom-4 left-1/2 z-10 grid w-[min(640px,calc(100%-32px))] -translate-x-1/2 gap-3 rounded-2xl border border-border bg-surface p-4 shadow-xl shadow-black/10 max-[767px]:bottom-3 max-[767px]:p-3" aria-label={copy.trace.player}>
-      <div className="flex items-center justify-between gap-3">
-        <p className="m-0 text-[13px] font-semibold tabular-nums" aria-live="polite">{copy.trace.step(state.currentIndex + 1, state.steps.length)}</p>
-        <div className="flex items-center gap-2">
+    <aside className="nodrag nopan absolute bottom-4 left-1/2 z-20 grid max-h-[calc(100%-24px)] w-[min(600px,calc(100%-24px))] -translate-x-1/2 gap-2 overflow-y-auto rounded-xl border border-border bg-surface/95 p-3 shadow-xl shadow-black/15 backdrop-blur-sm max-[767px]:bottom-3 max-[767px]:gap-1.5 max-[767px]:p-2.5" aria-label={copy.trace.player}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="m-0 text-xs font-semibold tabular-nums" aria-live="polite">{copy.trace.step(state.currentIndex + 1, state.steps.length)}</p>
+        <div className="flex items-center gap-1.5">
+          {!collapsed && <>
           <button
-            className="grid size-11 place-items-center rounded-ui-sm border border-border text-text-2 hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-9 place-items-center rounded-ui-sm border border-border text-text-2 hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
             type="button"
             aria-label={copy.trace.previous(state.currentIndex)}
             onClick={() => dispatch({ type: 'step/prev' })}
             disabled={state.currentIndex === 0}
-          ><ChevronLeft size={20} aria-hidden="true" /></button>
+          ><ChevronLeft size={18} aria-hidden="true" /></button>
           <button
-            className="grid size-11 place-items-center rounded-ui-sm border border-border text-text-2 hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-9 place-items-center rounded-ui-sm border border-border text-text-2 hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
             type="button"
             aria-label={copy.trace.next(state.currentIndex + 2)}
             onClick={() => dispatch({ type: 'step/next' })}
             disabled={state.currentIndex === state.steps.length - 1}
-          ><ChevronRight size={20} aria-hidden="true" /></button>
+          ><ChevronRight size={18} aria-hidden="true" /></button>
+          </>}
+          <button
+            className="grid size-9 place-items-center rounded-ui-sm border border-border text-text-2 hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            type="button"
+            aria-label={collapsed ? copy.trace.expandPlayer : copy.trace.collapsePlayer}
+            aria-expanded={!collapsed}
+            onClick={() => setCollapsed((value) => !value)}
+          >{collapsed ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</button>
+          <button
+            className="grid size-9 place-items-center rounded-ui-sm border border-border text-text-2 hover:border-danger hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            type="button"
+            aria-label={copy.trace.endSimulation}
+            title={copy.trace.endSimulation}
+            onClick={() => dispatch({ type: 'trace/clear' })}
+          ><X size={17} aria-hidden="true" /></button>
         </div>
       </div>
-      <p className="m-0 text-[13px] leading-relaxed text-text-2" aria-live="polite">{current.description}</p>
+      {!collapsed && <>
+      <p className="m-0 line-clamp-2 text-xs leading-relaxed text-text-2" aria-live="polite">{current.description}</p>
       <ol className="m-0 flex max-w-full list-none items-center gap-1 overflow-x-auto p-0" aria-label={copy.trace.steps}>
         {state.steps.map((step, index) => (
           <li key={step.id} className="shrink-0">
             <button
-              className={`grid size-9 place-items-center rounded-full text-xs font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${index === state.currentIndex ? 'bg-accent text-white' : 'text-text-2 hover:bg-surface-2'}`}
+              className={`grid size-7 place-items-center rounded-full text-[11px] font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${index === state.currentIndex ? 'bg-accent text-white' : 'text-text-2 hover:bg-surface-2'}`}
               type="button"
               aria-label={copy.trace.jumpToStep(index + 1)}
               aria-current={index === state.currentIndex ? 'step' : undefined}
@@ -63,13 +82,14 @@ export function TracePlayer({ state, nodes, dispatch }: {
           </li>
         ))}
       </ol>
-      <details className="border-t border-border pt-2">
-        <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-xs font-medium text-text-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-          <List size={15} aria-hidden="true" />{copy.trace.stepList}
-        </summary>
-        <div className="mt-2 max-h-40 overflow-auto">
+      <div className="border-t border-border pt-1.5">
+        <button className="flex w-full cursor-pointer items-center gap-2 py-1 text-left text-xs font-medium text-text-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" type="button" aria-expanded={stepListOpen} onClick={() => setStepListOpen((open) => !open)}>
+          <List size={15} aria-hidden="true" />{copy.trace.stepList}<ChevronDown className={`ml-auto transition-transform ${stepListOpen ? 'rotate-180' : ''}`} size={14} aria-hidden="true" />
+        </button>
+        {stepListOpen && (
+        <div className="mt-1.5 max-h-28 overflow-auto">
           <table className="w-full border-collapse text-left text-[11px]">
-            <thead className="sticky top-0 bg-surface text-text-muted">
+            <thead className="sticky top-0 bg-surface text-text-2">
               <tr><th className="px-2 py-1">{copy.trace.steps}</th><th className="px-2 py-1">{copy.trace.from}</th><th className="px-2 py-1">{copy.trace.to}</th><th className="px-2 py-1 text-right">{copy.trace.latency}</th><th className="px-2 py-1 text-right">{copy.trace.packets}</th><th className="px-2 py-1">{copy.trace.status}</th></tr>
             </thead>
             <tbody>
@@ -99,7 +119,9 @@ export function TracePlayer({ state, nodes, dispatch }: {
             </tbody>
           </table>
         </div>
-      </details>
+        )}
+      </div>
+      </>}
     </aside>
   )
 }

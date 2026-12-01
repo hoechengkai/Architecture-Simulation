@@ -60,7 +60,7 @@ export type SimAction =
   | { type: 'run/failed'; error: SimulationError }
   | { type: 'run/cancelled' }
   | { type: 'step/set'; index: number } | { type: 'step/next' } | { type: 'step/prev' }
-  | { type: 'trace/clear' }
+  | { type: 'trace/clear' } | { type: 'trace/invalidated'; reason: 'removed' }
 
 export function architectureReducer(state: ArchState, action: ArchAction): ArchState {
   if (action.type === 'batch/process') {
@@ -142,6 +142,7 @@ export function simulationReducer(state: SimulationState, action: SimAction): Si
     case 'run/failed': return { phase: 'failed', error: action.error }
     case 'run/cancelled': return { phase: 'idle' }
     case 'trace/clear': return { phase: 'idle' }
+    case 'trace/invalidated': return state.phase === 'invalidated' ? state : { phase: 'invalidated', reason: action.reason }
     case 'step/set':
       return state.phase === 'completed'
         ? { ...state, currentIndex: Math.max(0, Math.min(action.index, Math.max(state.steps.length - 1, 0))) }

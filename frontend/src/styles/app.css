@@ -16,9 +16,11 @@ body { min-width: 320px; }
 
 .react-flow__node-architecture { min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; box-shadow: none; }
 .react-flow__node-architecture:hover { box-shadow: none; }
+.react-flow__node-architecture:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 12px; }
 .react-flow__edge-path { stroke: var(--edge); stroke-width: 1.6; }
+.react-flow__edgelabel-renderer { z-index: 4; }
 .react-flow__controls { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; box-shadow: none; }
-.react-flow__controls-button { width: 32px; height: 32px; border: 0; border-bottom: 1px solid var(--border); background: var(--surface); fill: var(--text-2); }
+.react-flow__controls-button { width: 36px; height: 36px; border: 0; border-bottom: 1px solid var(--border); background: var(--surface); fill: var(--text-2); }
 .react-flow__controls-button:last-child { border-bottom: 0; }
 @keyframes trace-dash { to { stroke-dashoffset: -26; } }
 @media (prefers-reduced-motion: reduce) { .trace-edge-flow { animation: none !important; } }

@@ -9,7 +9,7 @@ function renderWorkspace() {
   return render(
     <AppProvider>
       <div className="grid h-[800px] w-[1200px] grid-cols-[352px_1fr]">
-        <ChatPanel onSimulate={() => undefined} />
+        <ChatPanel mobileVisible tabletDrawerOpen={false} desktopCommandsOpen onClose={() => undefined} onToggleDesktopCommands={() => undefined} onSimulate={() => undefined} onClearSimulation={() => undefined} />
         <ArchitectureCanvas />
       </div>
     </AppProvider>,
@@ -69,7 +69,40 @@ describe('chat and architecture canvas', () => {
   it('keeps example chips as input suggestions', async () => {
     const user = userEvent.setup()
     renderWorkspace()
+    const examples = screen.getByText('Try an example').closest('details')
+    expect(examples).not.toHaveAttribute('open')
+    await user.click(screen.getByText('Try an example'))
     await user.click(screen.getByRole('button', { name: 'add node Cache' }))
     expect(screen.getByRole('textbox', { name: 'Command' })).toHaveValue('add node Cache')
+  })
+
+  it('places the send button inside the auto-growing command field', () => {
+    renderWorkspace()
+    const input = screen.getByRole('textbox', { name: 'Command' })
+    const send = screen.getByRole('button', { name: 'Submit command' })
+    expect(input.parentElement).toBe(send.parentElement)
+    expect(input).toHaveClass('resize-none')
+  })
+
+  it('recalls the last command with the Up arrow', async () => {
+    const user = userEvent.setup()
+    renderWorkspace()
+    const input = screen.getByRole('textbox', { name: 'Command' })
+    await user.type(input, 'add node Queue')
+    await user.keyboard('{Enter}')
+    await user.type(input, 'remove')
+    await user.keyboard('{ArrowUp}')
+    expect(input).toHaveValue('add node Queue')
+  })
+
+  it('keeps focus on the input and flags invalid commands', async () => {
+    const user = userEvent.setup()
+    renderWorkspace()
+    const input = screen.getByRole('textbox', { name: 'Command' })
+    await user.type(input, 'remove node Missing')
+    await user.keyboard('{Enter}')
+    expect(input).toHaveFocus()
+    expect(input.parentElement?.className).toContain('border-danger')
+    expect(await screen.findByText('No node named Missing.')).toBeInTheDocument()
   })
 })

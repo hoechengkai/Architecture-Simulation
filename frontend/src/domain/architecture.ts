@@ -214,18 +214,26 @@ export function renameNode(architecture: Architecture, id: string, rawLabel: str
 }
 
 export function findFreeSlot(nodes: ArchNode[]): XYPosition {
-  const occupied = new Set(nodes.map((node) => `${node.position.x},${node.position.y}`))
+  const width = 208
+  const height = 64
+  const gap = 48
+  const top = nodes.length ? Math.min(...nodes.map((node) => node.position.y)) : 64
   for (let index = 0; ; index += 1) {
-    const position = { x: 64 + (index % 4) * 256, y: 64 + Math.floor(index / 4) * 128 }
-    if (!occupied.has(`${position.x},${position.y}`)) return position
+    const position = { x: 64 + (index % 4) * 320, y: top + Math.floor(index / 4) * 176 }
+    const clear = nodes.every((node) => {
+      const separatedX = position.x + width + gap <= node.position.x || node.position.x + width + gap <= position.x
+      const separatedY = position.y + height + gap <= node.position.y || node.position.y + height + gap <= position.y
+      return separatedX || separatedY
+    })
+    if (clear) return position
   }
 }
 
 export function createSeedArchitecture(): Architecture {
   const nodes: ArchNode[] = [
     { id: 'node_internet', type: 'architecture', ariaLabel: 'Internet, Internet', position: { x: 64, y: 128 }, data: { label: 'Internet', type: 'Internet' } },
-    { id: 'node_web_server', type: 'architecture', ariaLabel: 'Web Server, Web Server', position: { x: 320, y: 128 }, data: { label: 'Web Server', type: 'Web Server' } },
-    { id: 'node_database', type: 'architecture', ariaLabel: 'Database, Database', position: { x: 576, y: 128 }, data: { label: 'Database', type: 'Database' } },
+    { id: 'node_web_server', type: 'architecture', ariaLabel: 'Web Server, Web Server', position: { x: 384, y: 128 }, data: { label: 'Web Server', type: 'Web Server' } },
+    { id: 'node_database', type: 'architecture', ariaLabel: 'Database, Database', position: { x: 704, y: 128 }, data: { label: 'Database', type: 'Database' } },
   ]
   const edges: ArchEdge[] = [
     { id: 'edge_internet_web', type: 'architecture', source: nodes[0].id, target: nodes[1].id, markerEnd: MarkerType.ArrowClosed, data: { kind: 'architecture' } },

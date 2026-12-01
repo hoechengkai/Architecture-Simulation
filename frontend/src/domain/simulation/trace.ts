@@ -35,7 +35,7 @@ function badResponse(): SimulationResponseError {
 
 export function toTraceSteps(dto: SimulationDto, nodes: ArchNode[]): TraceStep[] {
   const labels = new Map(nodes.map((node) => [node.id, node.data.label]))
-  return (dto.edges ?? []).map((edge, index, all) => ({
+  return (dto.edges ?? []).map((edge, index) => ({
     index,
     id: `sim_${dto.simulation_id}_${index}`,
     source: edge.source,
@@ -43,6 +43,6 @@ export function toTraceSteps(dto: SimulationDto, nodes: ArchNode[]): TraceStep[]
     latencyMs: edge.latency_ms,
     packets: edge.packets,
     status: edge.status,
-    description: `Step ${index + 1} of ${all.length}. ${labels.get(edge.source) ?? edge.source} sends ${edge.packets} packets to ${labels.get(edge.target) ?? edge.target}. Latency ${edge.latency_ms} ms. Status ${edge.status}.`,
+    description: `${labels.get(edge.source) ?? edge.source} sends ${edge.packets} packets to ${labels.get(edge.target) ?? edge.target}. Latency ${edge.latency_ms} ms. Status ${edge.status}.`,
   }))
 }

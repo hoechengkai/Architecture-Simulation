@@ -4,6 +4,7 @@ import { pollSimulation } from '../api/poller'
 import { startSimulation, toSimulationError } from '../api/simulationApi'
 import { toSimulateRequest } from '../domain/simulation/request'
 import { toTraceSteps } from '../domain/simulation/trace'
+import { copy } from '../copy'
 import type { Architecture, SimulationState } from '../types'
 import { useSimulation } from '../state'
 
@@ -24,7 +25,7 @@ export function useSimulationRunner() {
     dispatch({ type: 'run/submitting', runId, startedAt, snapshotVersion })
 
     if (architecture.nodes.length < 2) {
-      dispatch({ type: 'run/failed', error: { kind: 'badRequest', message: 'Add at least two nodes to run a simulation.', retryable: false } })
+      dispatch({ type: 'run/failed', error: { kind: 'badRequest', message: copy.simulation.noNodes, retryable: false } })
       return
     }
 
@@ -61,6 +62,20 @@ export function useSimulationRunner() {
     dispatch({ type: 'run/cancelled' })
   }, [dispatch])
 
+  const clear = useCallback(() => {
+    runSequence.current += 1
+    controllerRef.current?.abort()
+    controllerRef.current = null
+    dispatch({ type: 'trace/clear' })
+  }, [dispatch])
+
+  const invalidate = useCallback(() => {
+    runSequence.current += 1
+    controllerRef.current?.abort()
+    controllerRef.current = null
+    dispatch({ type: 'trace/invalidated', reason: 'removed' })
+  }, [dispatch])
+
   const retry = useCallback(() => {
     if (lastArchitecture.current) void run(lastArchitecture.current)
   }, [run])
@@ -70,5 +85,5 @@ export function useSimulationRunner() {
     controllerRef.current?.abort()
   }, [])
 
-  return { state: state as SimulationState, run, cancel, retry }
+  return { state: state as SimulationState, run, cancel, clear, invalidate, retry }
 }

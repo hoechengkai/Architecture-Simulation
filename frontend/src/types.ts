@@ -84,4 +84,5 @@ export type SimulationState =
   | { phase: 'submitting'; runId: number; startedAt: number; snapshotVersion: number }
   | { phase: 'polling'; runId: number; simulationId: string; status: 'queued' | 'running'; startedAt: number; snapshotVersion: number }
   | { phase: 'completed'; simulationId: string; steps: TraceStep[]; currentIndex: number; snapshotVersion: number; completedAt: number }
+  | { phase: 'invalidated'; reason: 'removed' }
   | { phase: 'failed'; error: SimulationError }

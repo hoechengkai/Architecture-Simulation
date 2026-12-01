@@ -33,6 +33,15 @@ describe('simulation response validation', () => {
   it('maps client errors to the server detail', () => {
     expect(toSimulationError(new ApiError('Rejected', 422, [{ msg: 'nodes are required' }]))).toMatchObject({ kind: 'badRequest', message: 'nodes are required', retryable: false })
   })
+
+  it.each([
+    [new TypeError('network'), 'serviceUnreachable'],
+    [new ApiError('Rejected', 400, 'bad input'), 'badRequest'],
+    [new ApiError('Missing', 404), 'notFound'],
+    [new ApiError('Server', 503), 'serverError'],
+  ] as const)('maps failures to %s', (error, kind) => {
+    expect(toSimulationError(error).kind).toBe(kind)
+  })
 })
 
 describe('simulation polling', () => {
@@ -90,6 +99,59 @@ describe('simulation polling', () => {
       onStatus: () => undefined,
     })).rejects.toMatchObject({ status: 404 })
     expect(fetchMock).toHaveBeenCalledTimes(1)
+    vi.unstubAllGlobals()
+  })
+
+  it('stops after three consecutive server failures', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response({ detail: 'temporary' }, 503))
+    vi.stubGlobal('fetch', fetchMock)
+    const waits: number[] = []
+    await expect(pollSimulation('sim-1', {
+      intervalMs: 1000,
+      timeoutMs: 45000,
+      maxConsecutiveFailures: 3,
+      signal: new AbortController().signal,
+      sleep: async (ms) => { waits.push(ms) },
+      onStatus: () => undefined,
+    })).rejects.toMatchObject({ status: 503 })
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(waits).toEqual([1000, 2000])
+    vi.unstubAllGlobals()
+  })
+
+  it('times out at its configured poll ceiling', async () => {
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(response({ simulation_id: 'sim-1', status: 'running' })))
+    vi.stubGlobal('fetch', fetchMock)
+    let now = 0
+    await expect(pollSimulation('sim-1', {
+      intervalMs: 1000,
+      timeoutMs: 1500,
+      maxConsecutiveFailures: 3,
+      signal: new AbortController().signal,
+      sleep: async (ms) => { now += ms },
+      now: () => now,
+      onStatus: () => undefined,
+    })).rejects.toThrow('Simulation timed out')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    vi.unstubAllGlobals()
+  })
+
+  it('stops when aborted during the polling wait', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response({ simulation_id: 'sim-1', status: 'queued' }))
+    vi.stubGlobal('fetch', fetchMock)
+    const controller = new AbortController()
+    const waiting = pollSimulation('sim-1', {
+      intervalMs: 1000,
+      timeoutMs: 45000,
+      maxConsecutiveFailures: 3,
+      signal: controller.signal,
+      sleep: (_ms, signal) => new Promise((_resolve, reject) => {
+        if (signal.aborted) reject(new DOMException('Aborted', 'AbortError'))
+        else signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true })
+      }),
+      onStatus: () => controller.abort(),
+    })
+    await expect(waiting).rejects.toThrow('Aborted')
     vi.unstubAllGlobals()
   })
 })

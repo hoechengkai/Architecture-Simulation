@@ -36,7 +36,15 @@ describe('architecture operations', () => {
 
   it('finds the first unoccupied grid slot', () => {
     const architecture = createSeedArchitecture()
-    expect(findFreeSlot(architecture.nodes)).toEqual({ x: 64, y: 64 })
+    expect(findFreeSlot([])).toEqual({ x: 64, y: 64 })
+    expect(findFreeSlot(architecture.nodes)).toEqual({ x: 1024, y: 128 })
+  })
+
+  it('spaces the seeded architecture beyond the node width', () => {
+    const nodes = createSeedArchitecture().nodes
+    expect(nodes.map((node) => node.position.x)).toEqual([64, 384, 704])
+    expect(nodes[1].position.x - nodes[0].position.x).toBeGreaterThan(208)
+    expect(nodes[2].position.x - nodes[1].position.x).toBeGreaterThan(208)
   })
 
   it('adds unique nodes, numbers duplicates, and infers known types', () => {

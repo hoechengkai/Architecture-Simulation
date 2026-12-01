@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { createSeedArchitecture } from '../domain/architecture'
 import { buildCanvasModel } from '../domain/simulation/canvasModel'
-import { bowedPath, floatingEndpoints } from '../components/canvas/floatingEdge'
+import { bowedPath, floatingEndpoints, handleBezierPath } from '../components/canvas/floatingEdge'
+import { Position } from '@xyflow/react'
 import { simulationReducer } from '../state'
 import { TracePlayer } from '../components/TracePlayer'
 import type { SimulationState, TraceStep } from '../types'
@@ -40,6 +41,11 @@ describe('trace canvas model', () => {
 })
 
 describe('floating trace edges', () => {
+  it('curves architecture connections between the actual side-handle centers', () => {
+    const path = handleBezierPath({ x: 272, y: 160 }, { x: 384, y: 220 }, Position.Right, Position.Left)
+    expect(path).toMatch(/^M272,160 C.+384,220$/)
+  })
+
   it('intersects node rectangles and bows opposite directions on reverse links', () => {
     const a = { x: 0, y: 0, width: 100, height: 50 }
     const b = { x: 200, y: 0, width: 100, height: 50 }
@@ -48,6 +54,8 @@ describe('floating trace edges', () => {
     const reverse = bowedPath({ x: 200, y: 25 }, { x: 100, y: 25 })
     expect(forward.path).toContain('Q 150,57')
     expect(reverse.path).toContain('Q 150,-7')
+    expect(forward.label).toEqual({ x: 150, y: 81 })
+    expect(reverse.label).toEqual({ x: 150, y: -31 })
   })
 })
 
@@ -57,16 +65,27 @@ describe('trace player', () => {
     render(<TracePlayer state={completed()} nodes={createSeedArchitecture().nodes} dispatch={dispatch} />)
 
     expect(screen.getByText('Internet sends 32 packets to Web Server.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse trace player' }))
+    expect(screen.queryByText('Internet sends 32 packets to Web Server.')).not.toBeInTheDocument()
+    expect(screen.getByText('Step 1 of 2')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Expand trace player' }))
+    expect(screen.getByText('Internet sends 32 packets to Web Server.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Next step 2' }))
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'step/next' })
     fireEvent.click(screen.getByRole('button', { name: 'Go to step 2' }))
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'step/set', index: 1 })
 
     fireEvent.click(screen.getByText('Step list'))
+    expect(screen.getByRole('button', { name: /Step list/ })).toHaveAttribute('aria-expanded', 'true')
     fireEvent.click(screen.getByRole('row', { name: 'Go to step 2' }))
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'step/set', index: 1 })
+    fireEvent.click(screen.getByRole('button', { name: /Step list/ }))
+    expect(screen.getByRole('button', { name: /Step list/ })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('row', { name: 'Go to step 2' })).not.toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'ArrowRight' })
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'step/next' })
+    fireEvent.click(screen.getByRole('button', { name: 'End simulation' }))
+    expect(dispatch).toHaveBeenLastCalledWith({ type: 'trace/clear' })
   })
 })
 

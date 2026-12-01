@@ -1,15 +1,11 @@
 import { BaseEdge, EdgeLabelRenderer, useInternalNode, type EdgeProps } from '@xyflow/react'
 import { copy } from '../../copy'
 import type { ArchEdge, SimulationEdge } from '../../types'
-import { bowedPath, floatingEndpoints, nodeBounds } from './floatingEdge'
+import { bowedPath, floatingEndpoints, handleBezierPath, nodeBounds } from './floatingEdge'
 
-export function ArchitectureEdge({ id, source, target, sourceX, sourceY, targetX, targetY, markerEnd }: EdgeProps<ArchEdge>) {
-  const sourceNode = useInternalNode(source)
-  const targetNode = useInternalNode(target)
-  const endpoints = floatingEndpoints(nodeBounds(sourceNode), nodeBounds(targetNode))
-  const from = endpoints?.source ?? { x: sourceX, y: sourceY }
-  const to = endpoints?.target ?? { x: targetX, y: targetY }
-  return <BaseEdge id={id} path={`M ${from.x},${from.y} L ${to.x},${to.y}`} markerEnd={markerEnd} style={{ stroke: 'var(--edge)', strokeWidth: 1.75 }} />
+export function ArchitectureEdge({ id, sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, markerEnd }: EdgeProps<ArchEdge>) {
+  const path = handleBezierPath({ x: sourceX, y: sourceY }, { x: targetX, y: targetY }, sourcePosition, targetPosition)
+  return <BaseEdge id={id} path={path} markerEnd={markerEnd} style={{ stroke: 'var(--edge)', strokeWidth: 1.75 }} />
 }
 
 export function SimulationEdgeView(props: EdgeProps<SimulationEdge>) {
@@ -46,11 +42,11 @@ export function SimulationEdgeView(props: EdgeProps<SimulationEdge>) {
           <div
             className="nodrag nopan pointer-events-none absolute rounded-full border px-2 py-1 text-[10px] font-semibold tabular-nums shadow-sm"
             style={{
-              transform: `translate(-50%, -50%) translate(${curve.label.x}px,${curve.label.y - 14}px)`,
+              transform: `translate(-50%, -50%) translate(${curve.label.x}px,${curve.label.y}px)`,
               color,
               borderColor: color,
               background: 'var(--surface)',
-              zIndex: current ? 2 : 1,
+              zIndex: 1,
             }}
             aria-label={label}
           >
