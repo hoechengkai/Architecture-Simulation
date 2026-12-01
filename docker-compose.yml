@@ -1,0 +1,23 @@
+name: architecture-sim
+
+services:
+  backend:
+    build: ./simulation-service
+    ports:
+      - "${SIM_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    environment:
+      SIM_API_TARGET: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy

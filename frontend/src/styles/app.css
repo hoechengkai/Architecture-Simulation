@@ -1,0 +1,11 @@
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; min-width: 320px; height: 100%; margin: 0; }
+body { font-family: var(--font); color: var(--text); background: var(--bg); }
+button, input { font: inherit; }
+.app-shell { height: 100%; display: grid; grid-template-rows: 56px minmax(0, 1fr); }
+.top-bar { display: flex; align-items: center; padding: 0 var(--space-2); background: var(--surface); border-bottom: 1px solid var(--border); }
+.top-bar h1 { margin: 0; font-size: 16px; }
+.workspace { min-height: 0; display: grid; grid-template-columns: 384px minmax(0, 1fr); }
+.chat-panel { padding: var(--space-2); background: var(--surface); border-right: 1px solid var(--border); }
+.canvas-panel { display: grid; place-items: center; background: var(--bg); }
+@media (max-width: 767px) { .workspace { grid-template-columns: 1fr; } .chat-panel { border-right: 0; } }

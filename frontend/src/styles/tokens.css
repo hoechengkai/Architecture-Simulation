@@ -1,0 +1,23 @@
+:root {
+  --bg: #f6f6f6;
+  --surface: #ffffff;
+  --surface-2: #efeff1;
+  --text: #111111;
+  --text-2: #71717a;
+  --text-muted: #a1a1aa;
+  --border: #e5e5ea;
+  --accent: #2563eb;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --edge: #a1a1aa;
+  --trace: var(--accent);
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --radius-md: 12px;
+  --radius-card: 20px;
+  --font: "Inter Variable", system-ui, sans-serif;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
