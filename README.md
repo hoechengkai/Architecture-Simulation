@@ -4,7 +4,7 @@ This project provides a React and TypeScript architecture editor and trace playe
 
 ## Demo video
 
-<video src="docs/demo.mp4" controls width="800"></video>
+[<video src="docs/demo.mp4" controls width="800"></video>](https://github.com/user-attachments/assets/e2c3cbf8-1cea-45bf-9c2a-cd70677ae683)
 
 ## Quick start with Docker
 
