@@ -2,6 +2,10 @@
 
 This project provides a React and TypeScript architecture editor and trace player for the supplied simulation service.
 
+## Demo video
+
+<video src="docs/demo.mp4" controls width="800"></video>
+
 ## Quick start with Docker
 
 Docker Desktop or Docker Engine with Compose is required.

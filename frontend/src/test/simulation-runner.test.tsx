@@ -7,23 +7,42 @@ import { createSeedArchitecture } from '../domain/architecture'
 
 describe('simulation runner', () => {
   it('aborts an in-flight request when cancelled and returns to idle', async () => {
-    let requestSignal: AbortSignal | null = null
-    vi.stubGlobal('fetch', vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
-      requestSignal = init?.signal ?? null
-      return new Promise<Response>((_resolve, reject) => {
-        requestSignal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true })
-      })
-    }))
-    const wrapper = ({ children }: { children: ReactNode }) => <AppProvider>{children}</AppProvider>
+    const captured: { requestSignal: AbortSignal | null } = {
+      requestSignal: null,
+    }
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+        captured.requestSignal = init?.signal ?? null
+
+        return new Promise<Response>((_resolve, reject) => {
+          captured.requestSignal?.addEventListener(
+            'abort',
+            () => reject(new DOMException('Aborted', 'AbortError')),
+            { once: true },
+          )
+        })
+      }),
+    )
+
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AppProvider>{children}</AppProvider>
+    )
     const { result } = renderHook(() => useSimulationRunner(), { wrapper })
 
-    act(() => { void result.current.run(createSeedArchitecture()) })
-    await waitFor(() => expect(requestSignal).not.toBeNull())
+    act(() => {
+      void result.current.run(createSeedArchitecture())
+    })
+
+    await waitFor(() => expect(captured.requestSignal).not.toBeNull())
     expect(result.current.state.phase).toBe('submitting')
 
     act(() => result.current.cancel())
-    expect(requestSignal?.aborted).toBe(true)
+
+    expect(captured.requestSignal?.aborted).toBe(true)
     expect(result.current.state).toEqual({ phase: 'idle' })
+
     vi.unstubAllGlobals()
   })
 })
